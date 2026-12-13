@@ -5,12 +5,38 @@
 package vendingmachine.machine;
 import java.util.ArrayList;
 import vendingmachine.products.Product;
+import vendingmachine.payment.CashBox;
 /**
  *
  * @author hlare
  */
 public class VendingMachine {
-    private ArrayList<ProductSlot> slots;
+    private final ArrayList<ProductSlot> slots;
+    private final CashBox cashBox = new CashBox();
+    
+    public void insertMoney(double amount){
+        cashBox.insertMoney(amount);
+    }
+    public double getBalance(){
+       return cashBox.getBalance();
+    }
+    public double getTotalSales(){
+       return cashBox.getTotalSales();
+    }
+    public double refund(){
+       return cashBox.refund();
+    }
+    
+    public void purchaseProduct(int slotNumber){
+        Product product= getProductBySlot(slotNumber);
+        if(product==null){
+            System.out.println("Product is unavailable.");
+            return;
+        }
+        if(cashBox.makePayment(product)){
+            dispenseProduct(slotNumber);
+        }       
+    }
 
     // Empty machine constructor
     public VendingMachine() {
@@ -73,7 +99,7 @@ public class VendingMachine {
     }
 
     // Dispense a product
-    public Product dispenseProduct(int slotNumber) {
+    private Product dispenseProduct(int slotNumber) {
         ProductSlot slot = findSlot(slotNumber);
 
         if (slot == null) {
@@ -97,10 +123,35 @@ public class VendingMachine {
             slot.displaySlot();
         }
     }
+    
+    public void displayAllAvailableProducts(){
+        System.out.println("\n==== AVAILABLE PRODUCTS ====");
+        for(ProductSlot slot : slots){
+            slot.displayCustomerSlot();
+        }
+    }
 
     // Get number of slots
     public int getNumberOfSlots() {
         return slots.size();
+    }
+    
+    public Product getProductBySlot(int slotNumber){
+        ProductSlot slot = findSlot(slotNumber);
+        if(slot==null){
+            throw new IllegalArgumentException("Slot does not exist.");
+        }
+        else{
+            return slot.getNextAvailableProduct();
+        }
+    }
+    
+    public int removeAllExpiredProducts(){
+        int totalRemoved =0;
+        for(ProductSlot slot : slots){
+            totalRemoved+= slot.removeExpiredProducts();
+        }
+        return totalRemoved;
     }
     
     

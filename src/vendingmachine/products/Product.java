@@ -19,6 +19,8 @@ public abstract class Product implements Dispensible {
         setPrice(price);
         setExpiryDate(expiryDate);
     }
+    
+    
 
     // Getters
     public String getName() {
@@ -59,6 +61,10 @@ public abstract class Product implements Dispensible {
     public abstract double calculatePrice();
 
     public abstract boolean isExpired();
+    @Override
+    public abstract void dispense();
+    public abstract Product copy();
+    
 
     // Overloaded method for discounts
     public double calculatePrice(double discountPercentage) {

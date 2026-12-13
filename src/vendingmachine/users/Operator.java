@@ -5,7 +5,6 @@
 package vendingmachine.users;
 import vendingmachine.machine.VendingMachine;
 import vendingmachine.machine.ProductSlot;
-import vendingmachine.payment.CashBox;
 import vendingmachine.products.Product;
 
 /**
@@ -13,12 +12,10 @@ import vendingmachine.products.Product;
  * @author hlare
  */
 public class Operator {
-    private VendingMachine machine;
-    private CashBox cashBox;
+    private final VendingMachine machine;
     
-    public Operator(VendingMachine machine,CashBox cashBox){
+    public Operator(VendingMachine machine){
         this.machine = machine;
-        this.cashBox= cashBox;
     }
     
     public void restock(int slotNumber, Product product, int amount){
@@ -26,7 +23,7 @@ public class Operator {
     }
     
     public void viewTotalSales(){
-        System.out.println(cashBox.getTotalSales());
+        System.out.println(machine.getTotalSales());
     }
     public void viewInventory(){
         machine.displayAllSlots();
@@ -36,9 +33,18 @@ public class Operator {
         machine.addSlot(slot);
     }
     public void viewNumberOfSlots() {
-    System.out.println("Total slots: " + machine.getNumberOfSlots());
-}
+        System.out.println("Total slots: " + machine.getNumberOfSlots());
+    }
     
+    public void removeExpiredProducts(){
+        int expiredProducts=machine.removeAllExpiredProducts();
+        if(expiredProducts==0){
+            System.out.println("No expired products found.");
+        }
+        else{
+            System.out.println(expiredProducts + " expired products were successfully removed.");
+        }
+    }
 
     
 }

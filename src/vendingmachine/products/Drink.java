@@ -34,4 +34,10 @@ public class Drink extends Product {
     public void dispense() {
         System.out.println("Dispensing drink: " + getName());
     }
+    
+    @Override
+    public Product copy(){
+        return new Drink(getName(), getPrice(), getExpiryDate());
+    }
+    
 }

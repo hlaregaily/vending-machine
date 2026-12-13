@@ -11,9 +11,9 @@ import java.util.ArrayList;
  * @author hlare
  */
 public class ProductSlot {
-    private int slotNumber;
-    private int capacity;
-    private ArrayList<Product> stock;
+    private final int slotNumber;
+    private final int capacity;
+    private final ArrayList<Product> stock;
 
     // Constructor with default capacity
     public ProductSlot(int slotNumber) {
@@ -65,6 +65,14 @@ public class ProductSlot {
 
         return count;
     }
+    public Product getNextAvailableProduct(){
+        for(Product product : stock){
+            if(!product.isExpired()){
+                return product;
+            }
+        }
+        return null;
+    }
 
     // Check if slot is empty
     public boolean isEmpty() {
@@ -78,11 +86,11 @@ public class ProductSlot {
 
     // Check if a product is available
     public boolean isAvailable() {
-        return getAvailableQuantity() > 0;
+        return getNextAvailableProduct() !=null;
     }
 
     // Restock slot
-    public void restock(Product product, int amount) {
+    void restock(Product product, int amount) {
         if (product == null) {
             throw new IllegalArgumentException("Product cannot be null.");
         }
@@ -112,14 +120,14 @@ public class ProductSlot {
         }
 
         for (int i = 0; i < amount; i++) {
-            stock.add(product);
+            stock.add(product.copy());
         }
 
         System.out.println(amount + " units added to slot " + slotNumber);
     }
 
     // Dispense one non-expired product
-    public Product dispenseOne() {
+    Product dispenseOne() {
         for (int i = 0; i < stock.size(); i++) {
             Product product = stock.get(i);
 
@@ -146,5 +154,24 @@ public class ProductSlot {
             System.out.println("Available Quantity: " + getAvailableQuantity());
             System.out.println("Capacity: " + capacity);
         }
+    }
+    
+    public void displayCustomerSlot(){
+        Product product= getNextAvailableProduct();
+        if(product==null){
+            System.out.println("Slot "+ slotNumber+ " - Unavailable");
+        }
+        else{
+            System.out.println("Slot "+ slotNumber);
+            System.out.println("Product:" + product.getName());
+            System.out.println("Price:"+ product.calculatePrice()+ " EGP\n  ");
+        }
+    }      
+    
+    int removeExpiredProducts(){
+        int originalQuantity= stock.size();
+        stock.removeIf(product -> product.isExpired());
+        int removedQuantity = originalQuantity - stock.size();
+        return removedQuantity;
     }
 }

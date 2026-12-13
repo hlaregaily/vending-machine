@@ -34,4 +34,9 @@ public class Sandwich extends Product {
     public void dispense() {
         System.out.println("Dispensing sandwich: " + getName());
     }
+    
+    @Override
+    public Product copy(){
+        return new Sandwich(getName(), getPrice(), getExpiryDate());
+    }
 }

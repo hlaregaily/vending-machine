@@ -4,43 +4,45 @@
  */
 package vendingmachine.users;
 import vendingmachine.machine.VendingMachine;
-import vendingmachine.payment.CashBox;
 import vendingmachine.products.Product;
 /**
  *
  * @author hlare
  */
 public class Customer {
-    private VendingMachine machine;
-    private CashBox cashBox;
+    private final VendingMachine machine;
 
 
-public Customer(VendingMachine machine, CashBox cashBox){
+public Customer(VendingMachine machine){
     this.machine = machine;
-    this.cashBox = cashBox;
 }
 
 public void viewProducts(){
-    machine.displayAllSlots();
+    machine.displayAllAvailableProducts();
 }
 
 public void insertMoney(double amount){
-    cashBox.insertMoney(amount);
+    machine.insertMoney(amount);
 }
 
 public void refund(){
-    cashBox.refund();
+    machine.refund();
+}
+public void endSession(){
+    if(getBalance()>0){
+        System.out.println("Returning remaining balance");
+        refund();
+    }
 }
 
 public void purchaseProduct(int slotNumber){
-    if(!machine.checkAvailability(slotNumber)){
-        System.out.println("Product is unavailable.");
-        return;
-    }
-    Product product = machine.findSlot(slotNumber).getStock().get(0);
-    double price = product.calculatePrice(); 
-    if(cashBox.makePayment(price)){
-        machine.dispenseProduct(slotNumber);
-    }
+    machine.purchaseProduct(slotNumber);     
+}
+
+public Product selectProduct(int slotNumber){
+    return machine.getProductBySlot(slotNumber);
+}
+public double getBalance(){
+    return machine.getBalance();
 }
 }
